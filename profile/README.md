@@ -10,10 +10,13 @@
   <a href="https://github.com/xmip-io/Xmip/blob/main/CONTRIBUTING.md">Contributing</a>
 </p>
 
-Xmip accepts data, validates what it has accepted, records responsibility for
-it, processes it, and attempts every configured delivery. A Message does not
-disappear when something goes wrong: its Journey, evidence and outcome remain
-available so an operator can see what happened and decide what happens next.
+Xmip receives Streams of data. Once the data passes validation, Xmip
+accepts responsibility for it. Xmip confirms acceptance to the sender only
+after the Ledger has durably recorded the receive cycle.
+
+Xmip processes each accepted Message and attempts every configured delivery.
+If something goes wrong, an Operator can follow the Message’s Journeys,
+see what happened and decide what to do next.
 
 Written in Rust and licensed AGPL-3.0-or-later, Xmip runs on Windows, Linux
 and macOS, from one server or edge device to a cluster of your own, and
