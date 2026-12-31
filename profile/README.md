@@ -59,7 +59,7 @@ submodule. The tables follow a Stream through Xmip, and list every technology.
 
 | Step | The question | Technologies |
 | --- | --- | --- |
-| 1. Transport | How does the Stream come? | [Every transport](#every-transport), below |
+| 1. Transport | How does the stream come? | [Every transport](#every-transport), below |
 | 2. Identification | Who does the sender claim to be? | API key, certificate, contract, cookie, DNS name, endpoint, header, IP address, JWT, Kerberos, MAC address, NTLM, OpenID Connect, Party, SAML, SSH key, stream, transport, user name |
 | 3. Authentication | Is the claim true? | API key, AWS Signature Version 4, Azure shared access signature, Azure Shared Key, Basic, bearer token, caching SHA-2 password, certificate, Digest, JWT, Kerberos, LDAP, mutual TLS, MySQL native password, NTLM, OAuth 2.0, OpenID Connect, PAM, password, SAML, SCRAM, SSH key, Windows logon |
 | 4. Authorization | What may the sender do? | ABAC, ACL, artifact, Cedar, claim, contract, location, OPA, Party, policy, RBAC, role, scope, transport |
@@ -72,11 +72,11 @@ submodule. The tables follow a Stream through Xmip, and list every technology.
 | 6. Message formats | Avro, binary, CSV, EDIFACT, fixed width, form URL-encoded, HL7 ER7, JSON, multipart, Protobuf, text, TRADACOMS, UBL, X12, XML |
 | 7. Contracts | What was agreed is checked before Xmip accepts responsibility: AsyncAPI, Avro, CSV, EDIFACT, FHIR, fixed width, GraphQL schema, HL7 v2, JSON Schema, OpenAPI, Protobuf, regular expression, Schematron, SQL, TOML, TOON, WSDL, X12, XML Schema, YAML |
 | 8. Promotion | A value in the content or a header becomes a context property that filters and later steps read. The content is addressed by XPath, JSONPath, JSON Pointer, FHIRPath, EDI path, HL7 v2 path, dot path, index or regular expression. |
-| 9. Subscriptions | A Message is published once, and each Subscription that matches opens a Journey of its own. The filter reads content, context, contract, header, metadata, Party or a regular expression. What nobody wanted waits in the Dead Message Queue and can be replayed. |
+| 9. Xmip Subscriptions | A Xmip Message is published once, and each Xmip Subscription that matches opens a Xmip Journey of its own. The filter reads content, context, contract, header, metadata, Party or a regular expression. What nobody wanted waits in the Dead Message Queue and can be replayed. |
 | 10. Transformation | **Convert**: XML to and from JSON, and CSV to and from JSON, streamed. **Stylesheet**: XSLT 3.0, 2.0 and 1.0 in Xmip's own engine, writing XML, HTML, XHTML, text or JSON, with a choice of engine. **Script**: PowerShell, kept warm. **Debatch**: one batch split into its records, in a Work Process too. The rest at receive and at send. |
-| 11. Work Process | Designed as BPMN 2.0 in VS Code and compiled, never interpreted. It assigns values, decides, splits a Message, forks and joins, waits for the next Message by Correlation, collects a batch, sets timers, catches errors and keeps values of its own. It holds no thread while it waits, and survives a restart. |
+| 11. Work Process | Designed as BPMN 2.0 in VS Code and compiled, never interpreted. It assigns values, decides, splits a Xmip Message, forks and joins, waits for the next Xmip Message by Correlation, collects a batch, sets timers, catches errors and keeps values of its own. It holds no thread while it waits, and survives a restart. |
 | 12. Operations called | gRPC, HTTP API, Matter, and SOAP 1.1 and 1.2 |
-| 13. Demotion | A context property is written back into the content, a header or a transport property before the Message is sent. |
+| 13. Demotion | A context property is written back into the content, a header or a transport property before the Xmip Message is sent. |
 | 14. Resilience | Bulkhead, circuit breaker, fallback, rate limit, retry and timeout |
 
 Where the standard steps are not enough, write your own against the C ABI, in
@@ -94,7 +94,7 @@ Xmip's.
 | Secrets | Keys and passwords in the platform's own keeping: DPAPI on Windows, a private file on Linux, the macOS keychain |
 | Certificates | Obtained and renewed: ACME, the cluster's own authority, self-signed |
 | Monitoring | Health, rates and history on every surface, and handed on by OpenTelemetry (OTLP) and Prometheus |
-| Debugger | A breakpoint on a Subscription pauses one Journey, on any node, and the rest pass |
+| Debugger | A breakpoint on a Xmip Subscription pauses one Xmip Journey, on any node, and the rest pass |
 | Reports | Audit; Capacity; Dead Message Queue; Dependency; Expiring certificates and secrets; Parties; Permission, Firewall & Proxy; Regulation; Resilience; Security; Throughput and latency |
 | Regulations | What the Regulation Report shows: evidence and gaps, never a verdict, for 23 laws and frameworks, among them GDPR, NIS2, DORA, the AI Act, the Data Act, e-Evidence, eIDAS, EHDS and the CLOUD Act |
 
