@@ -18,9 +18,9 @@ Xmip processes each accepted Message and attempts every configured delivery.
 If something goes wrong, an Operator can follow the Message’s Journeys,
 see what happened and decide what to do next.
 
-Written in Rust and licensed AGPL-3.0-or-later, Xmip runs on Windows, Linux
-and macOS, from one server or edge device to a cluster of your own, and
-operates without internet access.
+Written in Rust and licensed AGPL-3.0-or-later, Xmip runs its nodes on
+Windows and Linux, from one server or edge device to a cluster of your own, and
+operates without internet access. macOS is for development and Operations.
 
 ## Why Xmip
 
@@ -41,32 +41,71 @@ corrects the failure modes its decision records name.
 | BizTalk | Xmip |
 | --- | --- |
 | Receive Port, Receive Location | Receive Port, Receive Location: one transport at one address |
-| Send Port, Send Port Group | Send Port with its Send Locations, Send Port Group |
-| MessageBox and subscriptions | Messages kept in Xmip Storage, picked up by Subscriptions on their context values |
-| Promoted properties | Promoted properties, read by a Promote unit at receive |
-| Pipelines and their components | Steps on the Port and the Location: Preparation, Contract, Validate, Promote, Transform |
-| Orchestration | Xmip Work Process, designed in BPMN 2.0 and compiled |
 | Parties and agreements | Parties: who a sender is on receive, and what Xmip presents on send |
+| Pipelines and their components | Steps on the Port and the Location: Preparation, Contract, Validate, Promote, Transform |
+| Promoted properties | Promoted properties, read by a Promote unit at receive |
+| MessageBox and subscriptions | Messages kept in Xmip Storage, picked up by Subscriptions on their context values |
+| Orchestration | Work Process, designed in BPMN 2.0 and compiled |
+| Send Port, Send Port Group | Send Port with its Send Locations, Send Port Group |
 | Tracking | Audit for accountability, retention for the content, a Journey for each delivery |
 
 ## What is inside
 
 Xmip is an estate: the root repository,
 [xmip-io/Xmip](https://github.com/xmip-io/Xmip), mounts every Module as a git
-submodule, and each Module is a repository of its own in this organization.
+submodule. The tables follow a Stream through Xmip, and list every technology.
 
-| Area | Repositories | For example |
+### In: who sent it, and may they
+
+| Step | The question | Technologies |
 | --- | --- | --- |
-| Transports | 89 | file, SFTP, FTPS, HTTP, SMB, Kafka, IBM MQ, AMQP, MQTT, mail, SQL databases, OPC UA, Modbus, PROFINET |
-| Contracts | 25 | XML Schema, JSON Schema, EDIFACT, X12, HL7 v2, FHIR, Avro, Protobuf, OpenAPI |
-| Authentication | 24 | mutual TLS, certificates, SCRAM, SSH keys, NTLM, Kerberos, OAuth 2.0, OpenID Connect |
-| Identification | 20 | how a Stream says who sent it: certificate, API key, JWT, IP address, header |
-| Message formats | 16 | XML, JSON, CSV, EDIFACT, X12, TRADACOMS, HL7 ER7, UBL, fixed width |
-| Authorization | 15 | per Location, Party, role, claim and contract; policy engines such as Cedar and OPA |
-| Archive | 11 | file, S3, Azure Blob, Google Cloud Storage, SQL databases, Parquet |
-| Paths and routing | 18 | XPath, JSONPath, JSON Pointer, FHIRPath, EDI paths; routes by content, context and Party |
+| 1. Transport | How does the Stream come? | [Every transport](#every-transport), below |
+| 2. Identification | Who does the sender claim to be? | API key, certificate, contract, cookie, DNS name, endpoint, header, IP address, JWT, Kerberos, MAC address, NTLM, OpenID Connect, Party, SAML, SSH key, stream, transport, user name |
+| 3. Authentication | Is the claim true? | API key, AWS Signature Version 4, Azure shared access signature, Azure Shared Key, Basic, bearer token, caching SHA-2 password, certificate, Digest, JWT, Kerberos, LDAP, mutual TLS, MySQL native password, NTLM, OAuth 2.0, OpenID Connect, PAM, password, SAML, SCRAM, SSH key, Windows logon |
+| 4. Authorization | What may the sender do? | ABAC, ACL, artifact, Cedar, claim, contract, location, OPA, Party, policy, RBAC, role, scope, transport |
 
-A repository is not a promise that its Module is finished:
+### Through: what it says, and where it goes
+
+| Step | The question | Technologies |
+| --- | --- | --- |
+| 5. Preparation | Must it be unpacked first? | compression, encryption and signatures, with OpenPGP among them |
+| 6. Message formats | How is it written? | Avro, binary, CSV, EDIFACT, fixed width, form URL-encoded, HL7 ER7, JSON, multipart, Protobuf, text, TRADACOMS, UBL, X12, XML |
+| 7. Contracts | Does it keep to what was agreed? | AsyncAPI, Avro, CSV, EDIFACT, FHIR, fixed width, GraphQL schema, HL7 v2, JSON Schema, OpenAPI, Protobuf, regular expression, Schematron, SQL, TOML, TOON, WSDL, X12, XML Schema, YAML |
+| 8. Paths | Which values in it matter? | dot, EDI, FHIRPath, HL7 v2, index, JSON Pointer, JSONPath, regular expression, XPath |
+| 9. Routes | Who wants it? | content, context, contract, header, metadata, Party, regular expression |
+| 10. Transformation | Must it become something else? | XSLT |
+| 11. Work Process | Is there work to do on it? | BPMN 2.0 |
+| 12. Logic | Which operation is called? | gRPC, HTTP API, Matter, SOAP |
+| 13. Resilience | What if the far end does not answer? | bulkhead, circuit breaker, fallback, rate limit, retry, timeout |
+
+### Around it: keeping, protecting and showing
+
+| Area | What it does | Technologies |
+| --- | --- | --- |
+| Storage | Keeps what Xmip has accepted | RocksDB, SQLite |
+| Archive | Takes over when the retention window has passed | AWS S3, Azure Blob, file, Google Cloud Storage, MariaDB, Microsoft SQL Server, Parquet, PostgreSQL, SQL, SQLite |
+| Audit | Records what was done and how it came out | file, syslog, Windows Event Log |
+| Secrets | Keeps passwords and keys | DPAPI, file, macOS keychain |
+| Certificates | Obtains and renews them | ACME, internal authority, self-signed |
+| Monitoring | Hands the figures on | OpenTelemetry (OTLP), Prometheus |
+
+### Every transport
+
+| Kind | Technologies |
+| --- | --- |
+| Files | file, FTP and FTPS, NFS, SFTP, SMB, WebDAV |
+| Network | CoAP, DHCP, DNS, HTTP, mDNS, SNMP, SSDP, syslog, TCP, UDP, WebSocket |
+| Same computer | named pipe, Unix socket |
+| Mail | IMAP, POP3, SMTP |
+| Business and healthcare | AS2, AS4, DICOM, MLLP, Peppol |
+| Queues and brokers | ActiveMQ, AMQP, DDS, IBM MQ, Kafka, MQTT, MSMQ, NATS, NATS JetStream, RabbitMQ, Redis Streams, Redpanda |
+| Databases | IBM Db2, MariaDB, Microsoft SQL Server, MySQL, Oracle Database, PostgreSQL, SQLite |
+| Hosted services | AWS Kinesis, AWS S3, AWS SNS, AWS SQS, Azure Blob, Azure Event Grid, Azure Event Hubs, Azure Service Bus, Google Cloud Storage, Google Pub/Sub |
+| Industry | BACnet, COTP, DNP3, EtherCAT, Ethernet, EtherNet/IP, HART, IEC 60870-5-104, IEC 61850, IO-Link, KNX, M-Bus, Modbus, OPC UA, PROFINET, S7comm, SECS/GEM, serial |
+| Vehicles | CAN bus, CANopen, ISO-TP, J1939, OBD-II, UDS |
+| Wireless | Bluetooth, LoRaWAN, Thread, WirelessHART, wireless M-Bus, Zigbee |
+
+A technology in a table is not a promise that its Module is finished:
 [the estate map](https://github.com/xmip-io/Xmip/blob/main/doc/architecture/estate-map.md)
 says, capability by capability, what is built and in the assembled service
 today, and what is decided and not built yet.
