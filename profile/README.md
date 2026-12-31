@@ -66,28 +66,37 @@ submodule. The tables follow a Stream through Xmip, and list every technology.
 
 ### Through: what it says, and where it goes
 
-| Step | The question | Technologies |
-| --- | --- | --- |
-| 5. Preparation | Must it be unpacked first? | compression, encryption and signatures, with OpenPGP among them |
-| 6. Message formats | How is it written? | Avro, binary, CSV, EDIFACT, fixed width, form URL-encoded, HL7 ER7, JSON, multipart, Protobuf, text, TRADACOMS, UBL, X12, XML |
-| 7. Contracts | Does it keep to what was agreed? | AsyncAPI, Avro, CSV, EDIFACT, FHIR, fixed width, GraphQL schema, HL7 v2, JSON Schema, OpenAPI, Protobuf, regular expression, Schematron, SQL, TOML, TOON, WSDL, X12, XML Schema, YAML |
-| 8. Paths | Which values in it matter? | dot, EDI, FHIRPath, HL7 v2, index, JSON Pointer, JSONPath, regular expression, XPath |
-| 9. Routes | Who wants it? | content, context, contract, header, metadata, Party, regular expression |
-| 10. Transformation | Must it become something else? | XSLT |
-| 11. Work Process | Is there work to do on it? | BPMN 2.0 |
-| 12. Logic | Which operation is called? | gRPC, HTTP API, Matter, SOAP |
-| 13. Resilience | What if the far end does not answer? | bulkhead, circuit breaker, fallback, rate limit, retry, timeout |
+| Step | What Xmip offers |
+| --- | --- |
+| 5. Preparation | **Compression**: gzip, zlib, deflate, zstd and zip, with compression bombs refused. **Encryption** and **signatures**: OpenPGP. **Character encoding**: any encoding of the web, UTF-16 and UTF-32, never replacing a character it cannot read. **Transfer encoding**: Base64 and Base64url. **Text normalization**: byte order mark and line endings. Undone on receive, done on send. |
+| 6. Message formats | Avro, binary, CSV, EDIFACT, fixed width, form URL-encoded, HL7 ER7, JSON, multipart, Protobuf, text, TRADACOMS, UBL, X12, XML |
+| 7. Contracts | What was agreed is checked before Xmip accepts responsibility: AsyncAPI, Avro, CSV, EDIFACT, FHIR, fixed width, GraphQL schema, HL7 v2, JSON Schema, OpenAPI, Protobuf, regular expression, Schematron, SQL, TOML, TOON, WSDL, X12, XML Schema, YAML |
+| 8. Promotion | A value in the content or a header becomes a context property that filters and later steps read. The content is addressed by XPath, JSONPath, JSON Pointer, FHIRPath, EDI path, HL7 v2 path, dot path, index or regular expression. |
+| 9. Subscriptions | A Message is published once, and each Subscription that matches opens a Journey of its own. The filter reads content, context, contract, header, metadata, Party or a regular expression. What nobody wanted waits in the Dead Message Queue and can be replayed. |
+| 10. Transformation | **Convert**: XML to and from JSON, and CSV to and from JSON, streamed. **Stylesheet**: XSLT 3.0, 2.0 and 1.0 in Xmip's own engine, writing XML, HTML, XHTML, text or JSON, with a choice of engine. **Script**: PowerShell, kept warm. **Debatch**: one batch split into its records, in a Work Process too. The rest at receive and at send. |
+| 11. Work Process | Designed as BPMN 2.0 in VS Code and compiled, never interpreted. It assigns values, decides, splits a Message, forks and joins, waits for the next Message by Correlation, collects a batch, sets timers, catches errors and keeps values of its own. It holds no thread while it waits, and survives a restart. |
+| 12. Operations called | gRPC, HTTP API, Matter, and SOAP 1.1 and 1.2 |
+| 13. Demotion | A context property is written back into the content, a header or a transport property before the Message is sent. |
+| 14. Resilience | Bulkhead, circuit breaker, fallback, rate limit, retry and timeout |
+
+Where the standard steps are not enough, write your own against the C ABI, in
+Rust or in C# compiled to a native library, and a node opens it as it opens
+Xmip's.
 
 ### Around it: keeping, protecting and showing
 
-| Area | What it does | Technologies |
-| --- | --- | --- |
-| Storage | Keeps what Xmip has accepted | RocksDB, SQLite |
-| Archive | Takes over when the retention window has passed | AWS S3, Azure Blob, file, Google Cloud Storage, MariaDB, Microsoft SQL Server, Parquet, PostgreSQL, SQL, SQLite |
-| Audit | Records what was done and how it came out | file, syslog, Windows Event Log |
-| Secrets | Keeps passwords and keys | DPAPI, file, macOS keychain |
-| Certificates | Obtains and renews them | ACME, internal authority, self-signed |
-| Monitoring | Hands the figures on | OpenTelemetry (OTLP), Prometheus |
+| Area | What Xmip offers |
+| --- | --- |
+| Storage | What Xmip has accepted, encrypted at rest, in RocksDB and SQLite, with a standby that copies the primary |
+| Archive | What has passed its retention window, moved and never deleted: AWS S3, Azure Blob, file, Google Cloud Storage, MariaDB, Microsoft SQL Server, Parquet, PostgreSQL, SQL, SQLite |
+| Audit | What was done, by whom and how it came out, on every program: file, syslog, Windows Event Log |
+| Events | A subscriber is told what Xmip has done, over AMQP, HTTP or Kafka |
+| Secrets | Keys and passwords in the platform's own keeping: DPAPI on Windows, a private file on Linux, the macOS keychain |
+| Certificates | Obtained and renewed: ACME, the cluster's own authority, self-signed |
+| Monitoring | Health, rates and history on every surface, and handed on by OpenTelemetry (OTLP) and Prometheus |
+| Debugger | A breakpoint on a Subscription pauses one Journey, on any node, and the rest pass |
+| Reports | Audit; Capacity; Dead Message Queue; Dependency; Expiring certificates and secrets; Parties; Permission, Firewall & Proxy; Regulation; Resilience; Security; Throughput and latency |
+| Regulations | What the Regulation Report shows: evidence and gaps, never a verdict, for 23 laws and frameworks, among them GDPR, NIS2, DORA, the AI Act, the Data Act, e-Evidence, eIDAS, EHDS and the CLOUD Act |
 
 ### Every transport
 
